@@ -66,6 +66,92 @@ flowchart LR
 
     Worker --> DB[(PostgreSQL: Saved Orders)]
 ```
+## 🏗️ System Architecture
+
+### High-Level System Architecture
+
+The Flash-Sale Ticket & Order Tracker follows an event-driven backend architecture designed to handle high-demand ticket reservations efficiently.
+
+Redis manages real-time seat availability, Apache Kafka handles asynchronous booking events, and PostgreSQL maintains permanent booking records.
+
+```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': {'darkMode': true, 'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc', 'clusterBkg': '#161b22', 'clusterBorder': '#30363d'}}}%%
+
+flowchart TD
+
+    classDef clientBox fill:#0c2d48,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,rx:8,ry:8;
+    classDef apiBox fill:#082f49,stroke:#06b6d4,stroke-width:2px,color:#ecfeff,rx:8,ry:8;
+    classDef redisBox fill:#451a03,stroke:#f59e0b,stroke-width:2px,color:#fffbeb,rx:8,ry:8;
+    classDef kafkaBox fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:8,ry:8;
+    classDef workerBox fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
+    classDef dbBox fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff,rx:8,ry:8;
+
+    subgraph ClientLayer ["🌐 Client Layer"]
+        Client["👤 User / Client<br/>• Ticket Booking Requests<br/>• Event Availability Checks"]:::clientBox
+    end
+
+    subgraph ApplicationLayer ["⚡ Application Layer"]
+        API["🚀 FastAPI Server<br/>• REST API Endpoints<br/>• Pydantic Validation<br/>• Booking Request Processing"]:::apiBox
+    end
+
+    subgraph InventoryLayer ["⚡ Real-Time Inventory & Cache"]
+        Redis[("🔴 Redis 7<br/>• Live Seat Counters<br/>• Seat Reservation<br/>• Event Status Cache")]:::redisBox
+    end
+
+    subgraph MessagingLayer ["📦 Event Streaming Layer"]
+        Kafka["📨 Apache Kafka<br/>• booking.created Topic<br/>• Asynchronous Event Delivery"]:::kafkaBox
+    end
+
+    subgraph ProcessingLayer ["⚙️ Background Processing Layer"]
+        Worker["🧵 Python Consumer Worker<br/>• Consume Booking Events<br/>• Process Booking Messages<br/>• Save Booking Records"]:::workerBox
+    end
+
+    subgraph StorageLayer ["🗄️ Database Layer"]
+        DB[("🐘 PostgreSQL 16<br/>• Booking Records<br/>• Event IDs<br/>• Customer Details<br/>• Booking Status")]:::dbBox
+    end
+
+    Client -->|"1. HTTP REST Requests"| API
+
+    API <-->|"2. Check / Reserve Seats<br/>Read & Update Cache"| Redis
+
+    API -->|"3. Publish Booking Event"| Kafka
+
+    Kafka -->|"4. Deliver Booking Message"| Worker
+
+    Worker -->|"5. Insert Booking Record"| DB
+
+    API -->|"6. Immediate API Response"| Client
+```
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| FastAPI Server | Receives HTTP requests, validates booking data using Pydantic, manages API endpoints, and publishes booking events. |
+| Redis 7 | Maintains real-time seat counters, manages seat availability, and caches event status for faster responses. |
+| Apache Kafka | Acts as an event streaming platform that transfers booking events from the FastAPI producer to the background consumer. |
+| Kafka Producer | Publishes booking-created events to the `booking.created` Kafka topic. |
+| Python Consumer Worker | Continuously listens to Kafka messages, processes booking events, and saves booking information into PostgreSQL. |
+| PostgreSQL 16 | Stores permanent booking records, including booking ID, event ID, buyer name, seat count, booking status, and creation timestamp. |
+| Docker Compose | Orchestrates the FastAPI application, Redis, Kafka, PostgreSQL, and background worker containers. |
+
+### Data Flow Explanation
+
+1. **Client Request:** The user sends a ticket booking request to the FastAPI application.
+2. **Seat Reservation:** FastAPI communicates with Redis to check and update available seats.
+3. **Event Publishing:** If seats are available, FastAPI publishes a booking event to the Kafka topic.
+4. **Background Processing:** The Python consumer worker receives and processes the booking event.
+5. **Database Persistence:** The worker inserts the booking details into PostgreSQL.
+6. **API Response:** FastAPI returns an immediate booking acceptance response without waiting for the background database operation to finish.
+
+### Architecture Benefits
+
+- **Fast Response Handling:** Separates API request processing from background database persistence.
+- **Real-Time Inventory Management:** Uses Redis for fast seat availability updates.
+- **Asynchronous Event Processing:** Uses Kafka to transfer booking events between services.
+- **Reliable Data Storage:** Maintains permanent booking records in PostgreSQL.
+- **Scalable Backend Design:** Separates request handling, inventory management, event streaming, and database operations.
+- **Containerized Deployment:** Runs the application services together using Docker Compose.
 
 ### Architecture Components
 
