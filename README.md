@@ -53,21 +53,6 @@ The goal is to build a beginner-friendly backend system while understanding real
 
 ## 🏗️ System Architecture
 
-The project follows an event-driven backend architecture where booking requests and database operations are handled separately.
-
-```mermaid
-flowchart LR
-    User[User / Client] --> API[FastAPI Server]
-
-    API --> Redis[(Redis: Seats & Cache)]
-    API --> Kafka[Kafka: Booking Events]
-
-    Kafka --> Worker[Python Consumer Worker]
-
-    Worker --> DB[(PostgreSQL: Saved Orders)]
-```
-## 🏗️ System Architecture
-
 ### High-Level System Architecture
 
 The Flash-Sale Ticket & Order Tracker follows an event-driven backend architecture designed to handle high-demand ticket reservations efficiently.
@@ -162,31 +147,91 @@ flowchart TD
 5. **PostgreSQL:** Maintains permanent booking information.
 6. **Docker Compose:** Runs the application services together.
 
+
 ## 🔄 Booking Workflow
 
+### Detailed Ticket Booking & Order Processing Workflow
+
+The booking lifecycle combines synchronous Redis seat reservation with asynchronous Kafka event processing and PostgreSQL persistence.
+
 ```mermaid
-sequenceDiagram
-    actor User
-    participant API as FastAPI
-    participant Redis
-    participant Kafka
-    participant Worker
-    participant DB as PostgreSQL
+%%{init: {'theme': 'dark', 'themeVariables': { 'darkMode': true, 'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc', 'clusterBkg': '#161b22', 'clusterBorder': '#30363d' }}}%%
 
-    User->>API: Submit booking request
-    API->>Redis: Check and reserve seats
+flowchart TD
 
-    alt Seats available
-        Redis-->>API: Reservation successful
-        API->>Kafka: Publish booking.created
-        API-->>User: 202 Accepted
-        Kafka->>Worker: Deliver booking event
-        Worker->>DB: Save booking record
-    else Sold out
-        Redis-->>API: Insufficient seats
-        API-->>User: Sold Out response
+    classDef request fill:#082f49,stroke:#06b6d4,stroke-width:2px,color:#ecfeff,rx:8,ry:8;
+    classDef redis fill:#7c2d12,stroke:#fb923c,stroke-width:2px,color:#fff7ed,rx:8,ry:8;
+    classDef decision fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:8,ry:8;
+    classDef success fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
+    classDef error fill:#7f1d1d,stroke:#ef4444,stroke-width:2px,color:#fef2f2,rx:8,ry:8;
+    classDef kafka fill:#312e81,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:8,ry:8;
+    classDef worker fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
+    classDef database fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff,rx:8,ry:8;
+
+    subgraph Stage1 ["🎫 Stage 1: Event Initialization"]
+        Seed["POST /events/{event_id}/seed<br/>• Initialize Total Seats"]:::request
+        Inventory["Redis Seat Counter<br/>• Store Available Seats"]:::redis
+        Seed --> Inventory
     end
+
+    subgraph Stage2 ["⚡ Stage 2: Ticket Booking Request"]
+        Request["POST /bookings<br/>• Event ID<br/>• Buyer Name<br/>• Requested Seats"]:::request
+        Reserve["Redis DECRBY<br/>• Atomically Reserve Seats"]:::redis
+        Check{"Remaining Seats<br/>>= 0?"}:::decision
+
+        Request --> Reserve --> Check
+    end
+
+    subgraph Stage3 ["⚖️ Stage 3: Seat Availability Decision"]
+        Rollback["Redis INCRBY<br/>• Restore Reserved Seats"]:::redis
+        SoldOut["❌ Booking Rejected<br/>• Insufficient Seats"]:::error
+        Accepted["✅ Seat Reservation Successful<br/>• Continue Booking"]:::success
+
+        Check -->|"No"| Rollback --> SoldOut
+        Check -->|"Yes"| Accepted
+    end
+
+    subgraph Stage4 ["📨 Stage 4: Kafka Event Publishing"]
+        Publish["Kafka Producer<br/>• Generate Booking ID<br/>• Publish booking.created"]:::kafka
+        Response["HTTP 202 Accepted<br/>• Booking Queued"]:::success
+
+        Accepted --> Publish
+        Publish --> Response
+    end
+
+    subgraph Stage5 ["⚙️ Stage 5: Background Processing"]
+        Consumer["Python Kafka Consumer<br/>• Listen to booking.created"]:::worker
+        Process["Read Booking Event<br/>• Extract Booking Details"]:::worker
+
+        Consumer --> Process
+    end
+
+    subgraph Stage6 ["🗄️ Stage 6: PostgreSQL Persistence"]
+        Save["Insert Booking Record<br/>• Booking ID<br/>• Event ID<br/>• Buyer Name<br/>• Seat Quantity"]:::database
+        Confirm["Booking Record Saved<br/>• Status: CONFIRMED"]:::success
+
+        Save --> Confirm
+    end
+
+    Inventory -. "Available Inventory" .-> Request
+    Publish --> Consumer
+    Process --> Save
+
 ```
+
+### Booking Workflow Explanation
+
+| Stage | Endpoint / Trigger | What Happens |
+|---|---|---|
+| 1. Event Initialization | `POST /events/{event_id}/seed` | Initializes the available ticket count in Redis. |
+| 2. Booking Request | `POST /bookings` | Receives event ID, buyer name, and requested seats. |
+| 3. Seat Reservation | Redis `DECRBY` | Atomically decreases the available seat counter. |
+| 4. Availability Check | Redis Response | Rejects insufficient inventory and restores the seat counter. |
+| 5. Event Publishing | Kafka Producer | Publishes the booking event to `booking.created`. |
+| 6. Background Processing | Kafka Consumer | Reads and processes the booking event. |
+| 7. Database Persistence | PostgreSQL | Saves the permanent booking record. |
+
+
 
 ## 📂 Project Structure
 
