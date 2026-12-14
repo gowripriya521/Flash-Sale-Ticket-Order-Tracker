@@ -1,237 +1,236 @@
 # 🎟️ Flash-Sale Ticket & Order Tracker
 
-### Real-Time Ticket Booking | Event-Driven Backend | Python Backend Engineering
+### Real-Time Ticket Booking | Event-Driven Architecture | Python Backend Development
 
-A backend-focused ticket booking and order tracking system built using **Python, FastAPI, Redis, Apache Kafka, PostgreSQL, and Docker**.
+A real-time ticket booking and order tracking backend system built using **Python, FastAPI, Redis, Apache Kafka, PostgreSQL, and Docker**.
 
-The project demonstrates how modern backend technologies work together to handle high-demand ticket reservations, maintain live seat availability, prevent overselling, and process booking orders asynchronously.
+This project demonstrates how modern backend technologies work together to handle high-demand ticket reservations, manage live seat availability, prevent overselling, and process booking orders asynchronously using an event-driven architecture.
 
 ---
 
-## 🚀 Project Overview
+## 📌 Project Overview
 
-Imagine thousands of users trying to book concert tickets at the same time. Processing every booking directly through a database can create performance bottlenecks.
+Imagine thousands of users trying to book concert tickets at the same time. Processing every booking request directly through a database can create performance bottlenecks and slow down the application.
 
-This project solves that problem using an event-driven architecture.
+The **Flash-Sale Ticket & Order Tracker** addresses this challenge by separating real-time seat reservation from permanent database operations.
 
-- **FastAPI** handles incoming ticket booking requests.
-- **Redis** manages real-time seat availability and caching.
-- **Apache Kafka** handles asynchronous booking events.
-- **Python Consumer Worker** processes booking messages in the background.
-- **PostgreSQL** stores permanent booking and order records.
-- **Docker** runs the application and supporting services together.
+The system uses:
 
-The goal is to build a beginner-friendly backend system while understanding real-world concepts such as caching, asynchronous processing, message queues, and distributed system architecture.
+- **FastAPI** to receive and process ticket booking requests.
+- **Redis** to manage real-time seat availability and caching.
+- **Apache Kafka** to publish and transfer booking events.
+- **Python Consumer Worker** to process booking events in the background.
+- **PostgreSQL** to permanently store booking records.
+- **Docker Compose** to run all application services together.
+
+The main objective is to understand practical backend engineering concepts, including real-time inventory management, caching, asynchronous processing, message streaming, and database persistence.
+
+---
 
 ## ✨ Key Features
 
-- **Real-Time Seat Reservation:** Manage available ticket inventory using Redis.
-- **Overselling Prevention:** Prevent bookings from exceeding the available seat count.
-- **Fast API Responses:** Return booking acceptance without waiting for database persistence.
-- **Redis Caching:** Improve event availability checks using cached responses.
-- **Event-Driven Processing:** Publish booking events to Apache Kafka.
-- **Background Order Processing:** Consume Kafka messages using a Python worker.
-- **PostgreSQL Persistence:** Store confirmed booking information permanently.
-- **Docker Containerization:** Run the complete application infrastructure using Docker Compose.
-- **API Documentation:** Explore and test endpoints through FastAPI Swagger UI.
+- 🎫 **Real-Time Ticket Reservation:** Manage available ticket inventory using Redis.
+- ⚡ **Fast API Responses:** Return booking acceptance without waiting for database persistence.
+- 🔒 **Overselling Prevention:** Use Redis atomic seat counter operations to prevent negative inventory.
+- 🚀 **Redis Caching:** Improve event availability checks through cached responses.
+- 📨 **Event-Driven Architecture:** Publish booking events using Apache Kafka.
+- ⚙️ **Background Processing:** Process booking events through a Python Kafka consumer.
+- 🗄️ **PostgreSQL Persistence:** Store permanent booking and order information.
+- 🐳 **Docker Containerization:** Run the complete backend infrastructure using Docker Compose.
+- 📖 **API Documentation:** Explore and test REST APIs using FastAPI Swagger UI.
 
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend programming |
-| FastAPI | REST API development |
-| Redis | Real-time seat inventory and caching |
-| Apache Kafka | Event streaming and message processing |
-| PostgreSQL | Relational database |
-| psycopg2 | PostgreSQL connectivity |
-| aiokafka | Asynchronous Kafka producer and consumer |
-| Pydantic | Request data validation |
-| Docker | Application containerization |
-| Docker Compose | Multi-container orchestration |
-| Uvicorn | ASGI application server |
+---
 
 ## 🏗️ System Architecture
 
 ### High-Level System Architecture
 
-The Flash-Sale Ticket & Order Tracker follows an event-driven backend architecture designed to handle high-demand ticket reservations efficiently.
-
-Redis manages real-time seat availability, Apache Kafka handles asynchronous booking events, and PostgreSQL maintains permanent booking records.
+The system follows an event-driven architecture where FastAPI handles incoming requests, Redis manages real-time seat inventory, Kafka transfers booking events, and a Python consumer worker saves booking information into PostgreSQL.
 
 ```mermaid
-%%{init: {'theme': 'dark', 'themeVariables': {'darkMode': true, 'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc', 'clusterBkg': '#161b22', 'clusterBorder': '#30363d'}}}%%
+%%{init: {'theme': 'dark', 'themeVariables': {'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc'}}}%%
 
 flowchart TD
 
-    classDef clientBox fill:#0c2d48,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,rx:8,ry:8;
-    classDef apiBox fill:#082f49,stroke:#06b6d4,stroke-width:2px,color:#ecfeff,rx:8,ry:8;
-    classDef redisBox fill:#451a03,stroke:#f59e0b,stroke-width:2px,color:#fffbeb,rx:8,ry:8;
-    classDef kafkaBox fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:8,ry:8;
-    classDef workerBox fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
-    classDef dbBox fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff,rx:8,ry:8;
-
     subgraph ClientLayer ["🌐 Client Layer"]
-        Client["👤 User / Client<br/>• Ticket Booking Requests<br/>• Event Availability Checks"]:::clientBox
+        Client["👤 Ticket Buyer<br/>Booking Requests<br/>Event Availability<br/>Swagger UI"]
     end
 
-    subgraph ApplicationLayer ["⚡ Application Layer"]
-        API["🚀 FastAPI Server<br/>• REST API Endpoints<br/>• Pydantic Validation<br/>• Booking Request Processing"]:::apiBox
+    subgraph APILayer ["⚡ REST API Layer"]
+        API["🚀 FastAPI Server<br/>Request Validation<br/>Booking Processing<br/>Kafka Producer"]
     end
 
-    subgraph InventoryLayer ["⚡ Real-Time Inventory & Cache"]
-        Redis[("🔴 Redis 7<br/>• Live Seat Counters<br/>• Seat Reservation<br/>• Event Status Cache")]:::redisBox
+    subgraph InventoryLayer ["⚡ Inventory & Cache Layer"]
+        Redis[("🔴 Redis<br/>Live Seat Counter<br/>Atomic Reservation<br/>Event Status Cache")]
     end
 
-    subgraph MessagingLayer ["📦 Event Streaming Layer"]
-        Kafka["📨 Apache Kafka<br/>• booking.created Topic<br/>• Asynchronous Event Delivery"]:::kafkaBox
+    subgraph MessagingLayer ["📨 Event Streaming Layer"]
+        Kafka["Apache Kafka<br/>booking.created Topic"]
     end
 
-    subgraph ProcessingLayer ["⚙️ Background Processing Layer"]
-        Worker["🧵 Python Consumer Worker<br/>• Consume Booking Events<br/>• Process Booking Messages<br/>• Save Booking Records"]:::workerBox
+    subgraph ProcessingLayer ["⚙️ Background Processing"]
+        Worker["Python Consumer Worker<br/>Event Consumption<br/>Booking Processing"]
     end
 
     subgraph StorageLayer ["🗄️ Database Layer"]
-        DB[("🐘 PostgreSQL 16<br/>• Booking Records<br/>• Event IDs<br/>• Customer Details<br/>• Booking Status")]:::dbBox
+        DB[("🐘 PostgreSQL<br/>Permanent Booking Records")]
     end
 
-    Client -->|"1. HTTP REST Requests"| API
-
-    API <-->|"2. Check / Reserve Seats<br/>Read & Update Cache"| Redis
-
+    Client -->|"1. HTTP Request"| API
+    API <-->|"2. Check / Reserve Seats"| Redis
     API -->|"3. Publish Booking Event"| Kafka
-
-    Kafka -->|"4. Deliver Booking Message"| Worker
-
-    Worker -->|"5. Insert Booking Record"| DB
-
-    API -->|"6. Immediate API Response"| Client
+    Kafka -->|"4. Consume Event"| Worker
+    Worker -->|"5. Save Booking"| DB
+    API -->|"6. API Response"| Client
 ```
 
-### Architecture Components
+### Component Responsibilities
 
 | Component | Responsibility |
 |---|---|
-| FastAPI Server | Receives HTTP requests, validates booking data using Pydantic, manages API endpoints, and publishes booking events. |
-| Redis 7 | Maintains real-time seat counters, manages seat availability, and caches event status for faster responses. |
-| Apache Kafka | Acts as an event streaming platform that transfers booking events from the FastAPI producer to the background consumer. |
-| Kafka Producer | Publishes booking-created events to the `booking.created` Kafka topic. |
-| Python Consumer Worker | Continuously listens to Kafka messages, processes booking events, and saves booking information into PostgreSQL. |
-| PostgreSQL 16 | Stores permanent booking records, including booking ID, event ID, buyer name, seat count, booking status, and creation timestamp. |
-| Docker Compose | Orchestrates the FastAPI application, Redis, Kafka, PostgreSQL, and background worker containers. |
+| FastAPI | Handles REST API requests, validates booking data, and publishes booking events. |
+| Redis | Manages live seat availability, atomic seat reservation, and event status caching. |
+| Apache Kafka | Transfers booking events asynchronously through the `booking.created` topic. |
+| Python Consumer Worker | Consumes Kafka messages and saves booking information. |
+| PostgreSQL | Stores permanent booking and order records. |
+| Docker Compose | Orchestrates the application and supporting services. |
 
-### Data Flow Explanation
-
-1. **Client Request:** The user sends a ticket booking request to the FastAPI application.
-2. **Seat Reservation:** FastAPI communicates with Redis to check and update available seats.
-3. **Event Publishing:** If seats are available, FastAPI publishes a booking event to the Kafka topic.
-4. **Background Processing:** The Python consumer worker receives and processes the booking event.
-5. **Database Persistence:** The worker inserts the booking details into PostgreSQL.
-6. **API Response:** FastAPI returns an immediate booking acceptance response without waiting for the background database operation to finish.
-
-### Architecture Benefits
-
-- **Fast Response Handling:** Separates API request processing from background database persistence.
-- **Real-Time Inventory Management:** Uses Redis for fast seat availability updates.
-- **Asynchronous Event Processing:** Uses Kafka to transfer booking events between services.
-- **Reliable Data Storage:** Maintains permanent booking records in PostgreSQL.
-- **Scalable Backend Design:** Separates request handling, inventory management, event streaming, and database operations.
-- **Containerized Deployment:** Runs the application services together using Docker Compose.
-
-### Architecture Components
-
-1. **FastAPI:** Receives booking requests and validates user input.
-2. **Redis:** Maintains live seat counters and cached event status.
-3. **Apache Kafka:** Transfers booking events for asynchronous processing.
-4. **Consumer Worker:** Reads booking events and saves booking records.
-5. **PostgreSQL:** Maintains permanent booking information.
-6. **Docker Compose:** Runs the application services together.
-
+---
 
 ## 🔄 Booking Workflow
 
 ### Detailed Ticket Booking & Order Processing Workflow
 
-The booking lifecycle combines synchronous Redis seat reservation with asynchronous Kafka event processing and PostgreSQL persistence.
+The booking workflow separates the immediate seat reservation process from asynchronous database operations.
 
 ```mermaid
-%%{init: {'theme': 'dark', 'themeVariables': { 'darkMode': true, 'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc', 'clusterBkg': '#161b22', 'clusterBorder': '#30363d' }}}%%
+%%{init: {'theme': 'dark', 'themeVariables': {'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc'}}}%%
 
 flowchart TD
 
-    classDef request fill:#082f49,stroke:#06b6d4,stroke-width:2px,color:#ecfeff,rx:8,ry:8;
-    classDef redis fill:#7c2d12,stroke:#fb923c,stroke-width:2px,color:#fff7ed,rx:8,ry:8;
-    classDef decision fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:8,ry:8;
-    classDef success fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
-    classDef error fill:#7f1d1d,stroke:#ef4444,stroke-width:2px,color:#fef2f2,rx:8,ry:8;
-    classDef kafka fill:#312e81,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:8,ry:8;
-    classDef worker fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
-    classDef database fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#eff6ff,rx:8,ry:8;
-
     subgraph Stage1 ["🎫 Stage 1: Event Initialization"]
-        Seed["POST /events/{event_id}/seed<br/>• Initialize Total Seats"]:::request
-        Inventory["Redis Seat Counter<br/>• Store Available Seats"]:::redis
+        Seed["POST /events/{event_id}/seed<br/>Initialize Total Seats"]
+        Inventory["Redis Seat Counter<br/>Store Available Seats"]
         Seed --> Inventory
     end
 
-    subgraph Stage2 ["⚡ Stage 2: Ticket Booking Request"]
-        Request["POST /bookings<br/>• Event ID<br/>• Buyer Name<br/>• Requested Seats"]:::request
-        Reserve["Redis DECRBY<br/>• Atomically Reserve Seats"]:::redis
-        Check{"Remaining Seats<br/>>= 0?"}:::decision
-
+    subgraph Stage2 ["⚡ Stage 2: Booking Request"]
+        Request["POST /bookings<br/>Event ID<br/>Buyer Name<br/>Requested Seats"]
+        Reserve["Redis DECRBY<br/>Reserve Requested Seats"]
+        Check{"Remaining Seats<br/>>= 0?"}
         Request --> Reserve --> Check
     end
 
-    subgraph Stage3 ["⚖️ Stage 3: Seat Availability Decision"]
-        Rollback["Redis INCRBY<br/>• Restore Reserved Seats"]:::redis
-        SoldOut["❌ Booking Rejected<br/>• Insufficient Seats"]:::error
-        Accepted["✅ Seat Reservation Successful<br/>• Continue Booking"]:::success
-
+    subgraph Stage3 ["⚖️ Stage 3: Seat Availability"]
+        Rollback["Redis INCRBY<br/>Restore Reserved Seats"]
+        SoldOut["❌ Booking Rejected<br/>Insufficient Seats"]
+        Accepted["✅ Seat Reservation Successful"]
         Check -->|"No"| Rollback --> SoldOut
         Check -->|"Yes"| Accepted
     end
 
-    subgraph Stage4 ["📨 Stage 4: Kafka Event Publishing"]
-        Publish["Kafka Producer<br/>• Generate Booking ID<br/>• Publish booking.created"]:::kafka
-        Response["HTTP 202 Accepted<br/>• Booking Queued"]:::success
-
-        Accepted --> Publish
-        Publish --> Response
+    subgraph Stage4 ["📨 Stage 4: Kafka Publishing"]
+        Publish["Kafka Producer<br/>Publish booking.created Event"]
+        Response["HTTP 202 Accepted<br/>Booking Queued"]
+        Accepted --> Publish --> Response
     end
 
     subgraph Stage5 ["⚙️ Stage 5: Background Processing"]
-        Consumer["Python Kafka Consumer<br/>• Listen to booking.created"]:::worker
-        Process["Read Booking Event<br/>• Extract Booking Details"]:::worker
-
+        Consumer["Python Kafka Consumer<br/>Listen to Booking Events"]
+        Process["Read Booking Event<br/>Extract Booking Details"]
         Consumer --> Process
     end
 
-    subgraph Stage6 ["🗄️ Stage 6: PostgreSQL Persistence"]
-        Save["Insert Booking Record<br/>• Booking ID<br/>• Event ID<br/>• Buyer Name<br/>• Seat Quantity"]:::database
-        Confirm["Booking Record Saved<br/>• Status: CONFIRMED"]:::success
-
+    subgraph Stage6 ["🗄️ Stage 6: Database Persistence"]
+        Save["Insert Booking Record<br/>Booking ID<br/>Event ID<br/>Buyer Name<br/>Seat Quantity"]
+        Confirm["Booking Record Saved<br/>Status: CONFIRMED"]
         Save --> Confirm
     end
 
-    Inventory -. "Available Inventory" .-> Request
+    Inventory -.-> Request
     Publish --> Consumer
     Process --> Save
-
 ```
 
 ### Booking Workflow Explanation
 
-| Stage | Endpoint / Trigger | What Happens |
+| Stage | Process | Description |
 |---|---|---|
-| 1. Event Initialization | `POST /events/{event_id}/seed` | Initializes the available ticket count in Redis. |
-| 2. Booking Request | `POST /bookings` | Receives event ID, buyer name, and requested seats. |
-| 3. Seat Reservation | Redis `DECRBY` | Atomically decreases the available seat counter. |
-| 4. Availability Check | Redis Response | Rejects insufficient inventory and restores the seat counter. |
-| 5. Event Publishing | Kafka Producer | Publishes the booking event to `booking.created`. |
-| 6. Background Processing | Kafka Consumer | Reads and processes the booking event. |
-| 7. Database Persistence | PostgreSQL | Saves the permanent booking record. |
+| 1 | Event Initialization | Initializes the available ticket count in Redis. |
+| 2 | Booking Request | Receives event ID, buyer name, and requested seats. |
+| 3 | Seat Reservation | Redis DECRBY decreases the available seat counter. |
+| 4 | Availability Check | Rejects insufficient inventory and restores the seat counter. |
+| 5 | Kafka Publishing | Publishes the booking event to the Kafka topic. |
+| 6 | Background Processing | Python consumer reads and processes the booking event. |
+| 7 | Database Persistence | PostgreSQL stores the permanent booking record. |
 
+---
 
+## ⚡ Redis Cache & Event Availability Workflow
+
+### Real-Time Event Status & Caching Strategy
+
+Redis caching improves event availability checks by reducing repeated processing and returning cached responses when available.
+
+```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': {'background': '#0d1117', 'lineColor': '#38bdf8', 'textColor': '#f8fafc'}}}%%
+
+flowchart TD
+
+    A["GET /events/{event_id}/status"] --> B{"Event Status<br/>In Redis Cache?"}
+
+    B -->|"Yes"| C["Return Cached Data<br/>⚡ Fast Response"]
+
+    B -->|"No"| D["Read Live Seat Counter<br/>From Redis"]
+
+    D --> E{"Event Exists?"}
+
+    E -->|"No"| F["❌ HTTP 404<br/>Event Not Found"]
+
+    E -->|"Yes"| G["Create Event Status Payload"]
+
+    G --> H["Save Cache in Redis<br/>TTL: 5 Seconds"]
+
+    H --> I["Return Live Availability"]
+
+    classDef api fill:#082f49,stroke:#06b6d4,color:#ecfeff,stroke-width:2px;
+    classDef cache fill:#7c2d12,stroke:#fb923c,color:#fff7ed,stroke-width:2px;
+    classDef decision fill:#1e1b4b,stroke:#818cf8,color:#eef2ff,stroke-width:2px;
+    classDef success fill:#064e3b,stroke:#10b981,color:#ecfdf5,stroke-width:2px;
+    classDef error fill:#7f1d1d,stroke:#ef4444,color:#fef2f2,stroke-width:2px;
+
+    class A api;
+    class C,D,G,H,I cache;
+    class B,E decision;
+    class F error;
+```
+
+### Cache Strategy
+
+- **Cache Hit:** Returns cached event availability.
+- **Cache Miss:** Reads the live Redis seat counter.
+- **Cache Update:** Stores event status for 5 seconds.
+- **Cache Invalidation:** Clears the status cache when initializing event inventory.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11+ | Backend programming language |
+| FastAPI | REST API development |
+| Redis 7 | Real-time inventory and caching |
+| Apache Kafka 3.8 | Event streaming and messaging |
+| PostgreSQL 16 | Relational database |
+| aiokafka | Asynchronous Kafka producer and consumer |
+| psycopg2 | PostgreSQL connectivity |
+| Pydantic | Request data validation |
+| Uvicorn | ASGI application server |
+| Docker | Containerization |
+| Docker Compose | Multi-container orchestration |
+
+---
 
 ## 📂 Project Structure
 
@@ -239,138 +238,41 @@ flowchart TD
 flash-sale-tracker/
 │
 ├── docker-compose.yml
+│
 ├── Dockerfile
+│
 ├── requirements.txt
+│
 ├── init.sql
+│
 ├── main.py
+│
 └── worker.py
 ```
 
-### File Description
+### File Responsibilities
 
-| File | Responsibility |
+| File | Description |
 |---|---|
-| main.py | FastAPI application and Kafka producer |
-| worker.py | Kafka consumer and background database operations |
-| init.sql | PostgreSQL booking table initialization |
-| requirements.txt | Python dependencies |
-| Dockerfile | Python application container configuration |
-| docker-compose.yml | Multi-service application setup |
+| `main.py` | FastAPI application, REST endpoints, Redis operations, and Kafka producer. |
+| `worker.py` | Kafka consumer and background PostgreSQL operations. |
+| `init.sql` | Initializes the PostgreSQL bookings table. |
+| `requirements.txt` | Contains Python dependencies. |
+| `Dockerfile` | Defines the Python application container. |
+| `docker-compose.yml` | Configures and runs all application services. |
 
-## 🔌 API Endpoints
+---
+
+## 🔌 API Documentation
+
+The application provides REST API endpoints for event initialization, seat availability, and ticket booking.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/events/{event_id}/seed` | Initialize event seat inventory |
-| GET | `/events/{event_id}/status` | Retrieve live event availability |
-| POST | `/bookings` | Submit a ticket booking request |
-| GET | `/bookings/{booking_id}` | Retrieve booking details |
-
-### Example Booking Request
-
-```json
-{
-  "event_id": "concert-1",
-  "buyer_name": "Alex",
-  "seats": 2
-}
-```
-
-### Example Booking Response
-
-```json
-{
-  "booking_id": "generated-booking-id",
-  "status": "CONFIRMED"
-}
-```
-
-*The response fields shown are illustrative; check the actual API implementation for its exact response schema.*
-
-## ⚡ Redis Caching Strategy
-
-Redis is used for fast event availability checks.
-
-- First request: Retrieves the live seat counter.
-- Second request: Returns cached event status if the cache is still valid.
-- Cache expiration: 5 seconds.
-
-This reduces repeated reads and improves response performance.
-
-## 📨 Kafka Event Processing
-
-The application uses Apache Kafka to separate booking requests from permanent database operations.
-
-**Producer:**
-- Receives booking requests.
-- Reserves seats through Redis.
-- Publishes booking events to the `booking.created` topic.
-
-**Consumer:**
-- Listens to the Kafka topic.
-- Reads booking event messages.
-- Inserts booking information into PostgreSQL.
-
-## 🗄️ Database Design
-
-PostgreSQL maintains the permanent booking records.
-
-### Bookings Table
-
-| Column | Description |
-|---|---|
-| id | Primary key |
-| booking_id | Unique booking identifier |
-| event_id | Event identifier |
-| buyer_name | Customer name |
-| seats | Number of reserved seats |
-| status | Booking status |
-| created_at | Booking creation timestamp |
-
-## 🐳 Installation & Setup
-
-### Prerequisites
-
-- Python 3.11+
-- Docker Desktop
-- Git
-- Basic knowledge of Python and REST APIs
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/gowripriya521/flash-sale-tracker.git
-```
-
-### Step 2: Navigate to the Project
-
-```bash
-cd flash-sale-tracker
-```
-
-### Step 3: Start the Application
-
-```bash
-docker compose up --build
-```
-
-Docker Compose starts:
-
-- FastAPI application
-- Redis
-- Apache Kafka
-- PostgreSQL
-- Python Consumer Worker
-
-### Step 4: Open Swagger Documentation
-
-```text
-http://localhost:8000/docs
-```
-
-Use Swagger UI to interact with the API endpoints.
-
-## 🧪 Testing the Application
+| POST | `/events/{event_id}/seed` | Initialize event seat inventory. |
+| GET | `/events/{event_id}/status` | Retrieve live event availability. |
+| POST | `/bookings` | Submit a ticket booking request. |
+| GET | `/bookings/{booking_id}` | Retrieve booking details, as described in the testing guide. |
 
 ### 1. Initialize Event Seats
 
@@ -378,13 +280,34 @@ Use Swagger UI to interact with the API endpoints.
 POST /events/concert-1/seed?total_seats=10
 ```
 
-### 2. Check Available Seats
+Example response:
+
+```json
+{
+  "event_id": "concert-1",
+  "available_seats": 10
+}
+```
+
+### 2. Check Event Availability
 
 ```http
 GET /events/concert-1/status
 ```
 
-### 3. Create a Booking
+Example response:
+
+```json
+{
+  "source": "live_counter",
+  "data": {
+    "event_id": "concert-1",
+    "remaining_seats": 10
+  }
+}
+```
+
+### 3. Create a Ticket Booking
 
 ```http
 POST /bookings
@@ -400,44 +323,211 @@ Request body:
 }
 ```
 
-### 4. Verify Booking Persistence
+The API processes the reservation and publishes a booking event to Kafka when seats are available.
 
-Use the returned booking ID:
+### 4. Verify Booking Information
 
 ```http
 GET /bookings/{booking_id}
 ```
 
-### 5. Test Overselling Protection
+Use the returned booking ID to verify the saved booking record, provided this endpoint is implemented in the application.
 
-Try booking more seats than are available. Redis should reject the booking and restore the seat counter.
+---
+
+## 🗄️ Database Design
+
+### PostgreSQL – Bookings Table
+
+PostgreSQL stores permanent booking information after the Kafka consumer processes the booking event.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | SERIAL | Primary key |
+| booking_id | VARCHAR(50) | Unique booking identifier |
+| event_id | VARCHAR(50) | Event identifier |
+| buyer_name | VARCHAR(100) | Customer name |
+| seats | INTEGER | Number of booked seats |
+| status | VARCHAR(30) | Booking status |
+| created_at | TIMESTAMP | Booking creation timestamp |
+
+### Database Initialization
+
+The `init.sql` file creates the bookings table automatically when PostgreSQL initializes its Docker data directory for the first time.
+
+---
+
+## 📨 Kafka Event Processing
+
+Apache Kafka is used to transfer booking events between the FastAPI application and the background consumer.
+
+### Kafka Producer
+
+The producer is responsible for:
+
+- Receiving booking requests through FastAPI.
+- Reserving available seats using Redis.
+- Publishing booking events to the `booking.created` topic.
+- Returning an HTTP 202 Accepted response after the event is queued.
+
+### Kafka Consumer
+
+The consumer is responsible for:
+
+- Listening to the `booking.created` topic.
+- Reading booking event messages.
+- Extracting booking information.
+- Saving booking records into PostgreSQL.
+
+This separation allows the API to respond without waiting for the permanent database write.
+
+---
+
+## 🐳 Installation & Setup
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- Python 3.11 or above
+- Docker Desktop
+- Git
+- VS Code (recommended)
+
+### Step 1: Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
+
+### Step 2: Navigate to the Project Directory
+
+```bash
+cd flash-sale-tracker
+```
+
+### Step 3: Start the Application
+
+Run the following command:
+
+```bash
+docker compose up --build
+```
+
+Docker Compose starts the following services:
+
+- FastAPI
+- Redis
+- Apache Kafka
+- PostgreSQL
+- Python Consumer Worker
+
+Wait until the services are ready and the consumer worker starts listening for Kafka messages.
+
+### Step 4: Open Swagger UI
+
+Open the following URL in your browser:
+
+```text
+http://localhost:8000/docs
+```
+
+Use Swagger UI to test the available API endpoints.
+
+### Step 5: Stop the Application
+
+```bash
+docker compose down
+```
+
+---
+
+## 🧪 Testing the Application
+
+Follow these steps to test the complete booking workflow.
+
+**Test 1: Initialize Event Inventory**
+
+```http
+POST /events/concert-1/seed?total_seats=10
+```
+
+Initial available seats: 10.
+
+**Test 2: Check Live Availability**
+
+```http
+GET /events/concert-1/status
+```
+
+Check the available seat count.
+
+**Test 3: Create a Booking**
+
+```json
+{
+  "event_id": "concert-1",
+  "buyer_name": "Alex",
+  "seats": 2
+}
+```
+
+Expected reservation: 2 seats.
+
+**Test 4: Verify Remaining Seats**
+
+Check the event status again.
+
+Expected remaining seats: 8.
+
+**Test 5: Verify Kafka Processing**
+
+Check the worker logs to confirm that the booking event is consumed.
+
+**Test 6: Verify PostgreSQL Persistence**
+
+Check the PostgreSQL database to verify that the booking record is saved.
+
+**Test 7: Test Overselling Protection**
+
+Try booking 20 seats when only 8 seats remain.
+
+Expected result: The booking should be rejected and the Redis seat counter should be restored.
+
+---
 
 ## 🎯 Learning Outcomes
 
 Through this project, I am developing practical knowledge of:
 
-- Python backend development.
-- REST API development using FastAPI.
+- Python Backend Development.
+- REST API Development using FastAPI.
 - Redis caching and in-memory data management.
-- Apache Kafka producers and consumers.
-- Event-driven architecture.
+- Apache Kafka producer and consumer architecture.
+- Event-driven backend development.
 - Asynchronous background processing.
-- PostgreSQL database operations.
-- Docker and multi-container application deployment.
+- PostgreSQL database connectivity and operations.
+- Docker and multi-container application management.
 - Real-time inventory management.
-- Backend system design concepts.
+- Distributed systems fundamentals.
+- Backend application architecture.
+
+---
 
 ## 👩‍💻 Developer
 
 **Gaddam Gowri Priya**
 
-Python Backend Development | FastAPI | SQL | Databases | AI & Backend Technologies
+Python Backend Development | FastAPI | SQL | Databases | Backend Engineering
 
-- GitHub: https://github.com/gowripriya521
-- LinkedIn: https://www.linkedin.com/in/gaddamgowripriya/
+- **GitHub:** [gowripriya521](https://github.com/gowripriya521)
+- **LinkedIn:** [Gaddam Gowri Priya](https://www.linkedin.com/in/gaddamgowripriya/)
+- **Portfolio:** [Personal Portfolio](https://gowripriya521.github.io/portfolio/)
 
 ---
 
-⭐ If you find this project useful, consider giving the repository a star!
+## ⭐ Support
 
-**Built as a hands-on Python Backend Engineering project to explore real-world event-driven systems and scalable ticket booking workflows.**
+If you find this project useful, consider giving the repository a ⭐ Star!
+
+**Built as a hands-on Python Backend Engineering project to explore real-time ticket booking, event-driven architecture, asynchronous processing, and modern backend technologies.**
