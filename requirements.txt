@@ -1,5 +1,9 @@
-fastapi==0.115.0
-uvicorn==0.30.6
-redis==5.0.8
-aiokafka==0.11.0
-psycopg2-binary==2.9.9
+fastapi
+uvicorn
+redis
+aiokafka
+psycopg2-binary
+pydantic
+python-dotenv
+pytest
+httpx
