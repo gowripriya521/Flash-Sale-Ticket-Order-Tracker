@@ -3,7 +3,7 @@
 ### Real-Time Ticket Booking | Event-Driven Architecture | Python Backend Development
 
 A real-time ticket booking and order tracking backend system built using **Python, FastAPI, Redis, Apache Kafka, PostgreSQL, and Docker**.
-
+ 
 This project demonstrates how modern backend technologies work together to handle high-demand ticket reservations, manage live seat availability, prevent overselling, and process booking orders asynchronously using an event-driven architecture.
 
 ---
