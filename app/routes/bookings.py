@@ -2,6 +2,7 @@ from fastapi import APIRouter,HTTPException
 import uuid
 from app.schemas.booking import BookingRequest
 from app.services.redis_service import book_seats
+from app.services.kafka_producer import send_booking_event
 
 router=APIRouter(prefix="/bookings",tags=["Bookings"])
 
@@ -38,5 +39,7 @@ async def create_booking(request:BookingRequest):
         "remaining_seats":result,
         "status":"CONFIRMED"
     }
+    # await send_booking_event(booking_data)
     bookings[booking_id]=booking_data
+    await send_booking_event(booking_data)
     return booking_data

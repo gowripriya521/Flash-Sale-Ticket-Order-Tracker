@@ -19,7 +19,7 @@ async def create_event(event_id:str,total_seats:int=50):
 
 @router.get("/{event_id}/status")
 async def get_event_status(event_id:str):
-    seats = await get_seats(event_id)
+    seats=await get_seats(event_id)
     if seats is None:
         raise HTTPException(
             status_code=404,

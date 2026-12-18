@@ -2,8 +2,10 @@ fastapi
 uvicorn
 redis
 aiokafka
+sqlmodel
 psycopg2-binary
 pydantic
 python-dotenv
 pytest
+asyncpg
 httpx
