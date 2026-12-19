@@ -10,4 +10,3 @@ class Booking(SQLModel,table=True):
     buyer_name:str=Field(max_length=100)
     seats:int
     status:str=Field(default="CONFIRMED",max_length=30)
-    created_at:Optional[datetime]=Field(default=None)
