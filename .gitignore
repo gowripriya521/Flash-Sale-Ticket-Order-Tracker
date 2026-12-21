@@ -1,26 +1,8 @@
-# Environment variables
 .env
-
-# Python cache
+.venv/
+venv/
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Virtual environment
-venv/
-.venv/
-env/
-
-# IDE settings
-.vscode/
-.idea/
-
-# Logs
-*.log
-
-# Test cache
 .pytest_cache/
-
-# OS files
-.DS_Store
-Thumbs.db
+.idea/
+.vscode/

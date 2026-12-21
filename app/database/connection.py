@@ -1,11 +1,10 @@
-from sqlmodel import SQLModel,create_engine,Session
+from sqlmodel import SQLModel,Session,create_engine
+from app.core.config import settings
 
-DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/tickets_db"
-
-engine=create_engine(DATABASE_URL,echo=True)
+engine=create_engine(settings.database_url)
 
 def create_db_tables():
-    from app.database.models import Booking
+    from app.models.booking import Booking
     SQLModel.metadata.create_all(engine)
 
 

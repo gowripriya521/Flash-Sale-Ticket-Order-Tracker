@@ -1,7 +1,20 @@
-from pydantic import BaseModel,Field
+from pydantic import BaseModel
 
-class BookingRequest(BaseModel):
+class BookingCreate(BaseModel):
     event_id:str
     buyer_name:str
-    seats:int=Field(default=1,gt=0)
+    seats:int
 
+class BookingAccepted(BaseModel):
+    booking_id:str
+    event_id:str
+    seats:int
+    remaining_seats:int
+    status:int
+
+class BookingRead(BaseModel):
+    booking_id:str
+    event_id:str
+    buyer_name:str
+    seats:int
+    status:str
