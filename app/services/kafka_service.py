@@ -2,7 +2,8 @@ import json
 from aiokafka import AIOKafkaProducer
 from app.core.config import settings
 
-producer=None
+
+producer = None
 
 def serialize_data(value):
     return json.dumps(value).encode("utf-8")
@@ -16,10 +17,9 @@ async def start_producer():
     )
     await producer.start()
 
-
 async def stop_producer():
     global producer
-    if producer:
+    if producer is not None:
         await producer.stop()
         producer=None
 

@@ -7,4 +7,4 @@ class Settings(BaseSettings):
     kafka_topic:str
     kafka_group_id:str
 
-settings=Settings()
+settings = Settings()

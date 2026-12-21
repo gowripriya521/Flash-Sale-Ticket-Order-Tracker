@@ -1,7 +1,8 @@
 from sqlmodel import SQLModel,Session,create_engine
 from app.core.config import settings
 
-engine=create_engine(settings.database_url)
+# engine = create_engine(settings.database_url,echo=False,pool_pre_ping=True)
+engine=create_engine(settings.database_url,echo=False)
 
 def create_db_tables():
     from app.models.booking import Booking
