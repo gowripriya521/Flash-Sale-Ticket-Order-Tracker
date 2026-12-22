@@ -12,6 +12,7 @@ class BookingAccepted(BaseModel):
     booking_id:str
     event_id:str
     seats:int
+    remaining_seats:int
     status:str
 
 

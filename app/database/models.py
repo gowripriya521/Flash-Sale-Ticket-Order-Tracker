@@ -6,7 +6,8 @@ from app.models.booking import Booking
 class Booking(SQLModel,table=True):
     id:Optional[int]=Field(default=None,primary_key=True)
     booking_id:str=Field(index=True,unique=True,)
-    event_id:str  
+    event_id:str=Field(index=True)  
     buyer_name:str
     seats:int
-    status:str=Field(default="CONFIRMED")
+    remaining_seats: int
+    status:str="CONFIRMED"
