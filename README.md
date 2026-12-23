@@ -1,5 +1,5 @@
 # 🎟️ Flash-Sale Ticket & Order Tracker 
-         
+          
 ### Real-Time Ticket Booking | Event-Driven Architecture | Python Backend Development
 
 A real-time ticket booking and order tracking backend system built using **Python, FastAPI, Redis, Apache Kafka, PostgreSQL, and Docker**.
