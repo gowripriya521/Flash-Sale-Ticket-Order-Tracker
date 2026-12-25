@@ -8,7 +8,7 @@ This project demonstrates how modern backend technologies work together to handl
 
 ---        
   
-## 📌 Project Overview
+## 📌 Project Overview 
 
 Imagine thousands of users trying to book concert tickets at the same time. Processing every booking request directly through a database can create performance bottlenecks and slow down the application.
 
