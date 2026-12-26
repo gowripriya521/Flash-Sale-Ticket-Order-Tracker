@@ -6,7 +6,7 @@ A real-time ticket booking and order tracking backend system built using **Pytho
  
 This project demonstrates how modern backend technologies work together to handle high-demand ticket reservations, manage live seat availability, prevent overselling, and process booking orders asynchronously using an event-driven architecture.
 
----        
+---         
   
 ## 📌 Project Overview 
 
