@@ -12,4 +12,4 @@ class Booking(SQLModel,table=True):
     buyer_name:str
     seats:int
     status:str="CONFIRMED"
-    created_at:datetime=Field(default_factory=current_time)
+    created_at:datetime=Field(default_factory=current_time) 
