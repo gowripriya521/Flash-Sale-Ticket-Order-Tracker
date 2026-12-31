@@ -1,6 +1,6 @@
 import asyncio
 import json
-from aiokafka import AIOKafkaConsumer
+from aiokafka import AIOKafkaConsumer 
 from sqlmodel import Session,select
 from app.core.config import settings
 from app.database.connection import engine,create_db_tables
